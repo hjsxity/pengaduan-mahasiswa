@@ -1,0 +1,50 @@
+// backend/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int         @id @default(autoincrement())
+  nama       String
+  email      String      @unique
+  nim        String?     @unique
+  password   String
+  role       Role        @default(MAHASISWA)
+  pengaduan  Pengaduan[]
+  createdAt  DateTime    @default(now())
+
+  // Mapping ke tabel MySQL bernama `user`
+  @@map("user")
+}
+
+model Pengaduan {
+  id         Int       @id @default(autoincrement())
+  judul      String
+  deskripsi  String
+  kategori   String
+  status     Status    @default(BARU)
+  foto       String?
+  userId     Int
+  user       User      @relation(fields: [userId], references: [id])
+  createdAt  DateTime  @default(now())
+
+  // Mapping ke tabel MySQL bernama `pengaduan`
+  @@map("pengaduan")
+}
+
+enum Role {
+  ADMIN
+  MAHASISWA
+}
+
+enum Status {
+  BARU
+  DIPROSES
+  SELESAI
+}
